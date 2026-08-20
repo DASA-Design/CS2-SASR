@@ -1,0 +1,23 @@
+{
+  "method": "stochastic",
+  "description": "CS-2 simulation parameters. Components solve via LINE JMT, Deployment via LINE lqsim, Network via a Monte-Carlo registry-resolution walk. The seed is shared by all three so the run is reproducible.",
+  "seed": 42,
+  "jmt": {
+    "samples": 10000,
+    "conf_int": 0.95,
+    "max_rel_err": 0.05
+  },
+  "lqsim": {
+    "samples": 10000
+  },
+  "network_walk": {
+    "steps": 60,
+    "n_total": 500,
+    "max_hops": 5
+  },
+  "confidence": {
+    "replications": 10,
+    "confidence_level": 0.95
+  },
+  "notes": "jmt: samples = max JSIM simulation length; conf_int = confidence-interval level; max_rel_err = relative-error precision stopping rule (adopted from the old SimPy confidence_level 0.95 / rsem_target 0.05). lqsim: samples = simulation length (LINE surfaces no confidence knob for lqsim). network_walk: steps = mobility / lookup steps averaged over; n_total = peer population; max_hops = Cabrera 2018 5-hop forwarding ceiling. JMT auto-handles transient removal + batch-means CIs, so the old warmup / replications / window fields have no LINE equivalent and were dropped. confidence: LINE returns point estimates only (no CI columns), so the per-node confidence bands come from `replications` independent seeded runs (seeds base_seed + 0..R-1); confidence_level sets the z for the half-width z*sigma/sqrt(R). Consumed by src.stochastic.confidence.run_confidence (notebook section 6)."
+}

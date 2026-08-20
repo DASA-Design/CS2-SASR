@@ -1,0 +1,247 @@
+{
+    "source": "CS-2 SASR Platform. R1/R2 grounded in Cabrera & Clarke 2019 (A Self-Adaptive Service Discovery Model for Smart Cities) + Cabrera et al. 2018.",
+    "case_study": "SASR Platform (Self-Adaptive Service Register Platform for Urban Environments)",
+    "notes": "Detection rides on the Availability axis ONLY: the verdict per (perspective, scenario) is DETECT / NO-DETECT, not pass/fail. Network detects on A_net% >= 60 (the alpha_trans face); the queueing perspectives detect on the rho ceiling (rho_binding <= 0.65, deployment also Proc-CPU <= 0.57), the operational face of the effective yield eta = K*rho <= K*0.65. R2 Performance = relative response-time change v(art) <= 0.2 (the sigma face) is REPORTED EVIDENCE ONLY and can never DETECT. Edit values here, not in code.",
+    "_semantics": {
+        "flag": "DETECT / NO-DETECT (not pass/fail)",
+        "goals_R1_R4": "The DESIGN GOALS, a QA x scenario matrix: R1=Performance/E1, R2=Availability/E1, R3=Performance/E3, R4=Availability/E3. Availability goals (R2, R4) can DETECT; Performance goals (R1, R3) are always NO-DETECT.",
+        "code_keys_R1_R2": "The per-scenario JSON keys R1/R2 below are AXIS labels, NOT goal numbers, and are the SAME two keys under every scenario: R1 = the Availability check (metric rsr or A_net, can_detect true), R2 = the Performance check (metric v_art, can_detect false).",
+        "label_collision": "The token Rn means opposite things across the two conventions: goal R1 is Performance but code key R1 is Availability. This is deliberate and the keys are left unrenamed because R1/R2 are wire-schema, consumed by src.analytic.check_reqs and embedded in every requirements.json.",
+        "crosswalk_goal_to_code": "goal R1 (Perf/E1) -> code R2 under scenario E1; goal R2 (Avail/E1) -> code R1 under E1; goal R3 (Perf/E3) -> code R2 under E3; goal R4 (Avail/E3) -> code R1 under E3.",
+        "read_the_qa_field": "To get the QA of any check, read its `qa` field ('availability' or 'performance'), never the R-number.",
+        "availability_face": "network A_net vs 60% floor; queueing rho_binding vs 0.65 (+ deployment Proc-CPU vs 0.57) = eta = K*rho vs K*0.65",
+        "performance_face": "v(art) vs 0.2 (evidence only; never DETECT)"
+    },
+    "utility_model": {
+        "weights": {
+            "rsr": 0.4,
+            "asp": 0.2,
+            "art": 0.2,
+            "anh": 0.1,
+            "pus": 0.1
+        },
+        "trigger_T": 0.15,
+        "u_sd_typical": {
+            "sim": 0.5,
+            "real": 0.3
+        },
+        "cpu_anchor": 0.2515,
+        "net_overhead_kb": {
+            "steady": 50,
+            "event": 150,
+            "initial": 250
+        },
+        "notes": "Cabrera & Clarke 2019 eq6 utility u(sd) + trigger T=0.15; Fig 11b CPU ~25.15% at lambda=6.06 req/s; Fig 11c/d network overhead."
+    },
+    "operating": {
+        "rho_eqs": 0.65,
+        "rho_cpu": 0.57,
+        "notes": "Adaptation trigger: per-station rho <= 0.65 (Queue-Theory inflection); Proc-CPU aggregate <= 0.57 (CPython steady-state, deployment). A breach signals the need for adaptation (E1)."
+    },
+    "requirements": {
+        "components": {
+            "baseline": {
+                "R1": {
+                    "metric": "rsr",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": true,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis): rate of solved requests rsr >= 60% (Cabrera & Clarke 2019, medium replication). This runtime rsr is deferred analytically; the queueing Availability detection reads the operational face instead, the rho ceiling (operating.rho_eqs 0.65, deployment also Proc-CPU 0.57 = eta = K*rho vs K*0.65)."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            },
+            "E1": {
+                "R1": {
+                    "metric": "rsr",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": true,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis): rate of solved requests rsr >= 60% (Cabrera & Clarke 2019, medium replication). This runtime rsr is deferred analytically; the queueing Availability detection reads the operational face instead, the rho ceiling (operating.rho_eqs 0.65, deployment also Proc-CPU 0.57 = eta = K*rho vs K*0.65)."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            },
+            "E3": {
+                "R1": {
+                    "metric": "rsr",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": true,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis): rate of solved requests rsr >= 60% (Cabrera & Clarke 2019, medium replication). This runtime rsr is deferred analytically; the queueing Availability detection reads the operational face instead, the rho ceiling (operating.rho_eqs 0.65, deployment also Proc-CPU 0.57 = eta = K*rho vs K*0.65)."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            }
+        },
+        "deployment": {
+            "baseline": {
+                "R1": {
+                    "metric": "rsr",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": true,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis): rate of solved requests rsr >= 60% (Cabrera & Clarke 2019, medium replication). This runtime rsr is deferred analytically; the queueing Availability detection reads the operational face instead, the rho ceiling (operating.rho_eqs 0.65, deployment also Proc-CPU 0.57 = eta = K*rho vs K*0.65)."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            },
+            "E1": {
+                "R1": {
+                    "metric": "rsr",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": true,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis): rate of solved requests rsr >= 60% (Cabrera & Clarke 2019, medium replication). This runtime rsr is deferred analytically; the queueing Availability detection reads the operational face instead, the rho ceiling (operating.rho_eqs 0.65, deployment also Proc-CPU 0.57 = eta = K*rho vs K*0.65)."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            },
+            "E3": {
+                "R1": {
+                    "metric": "rsr",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": true,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis): rate of solved requests rsr >= 60% (Cabrera & Clarke 2019, medium replication). This runtime rsr is deferred analytically; the queueing Availability detection reads the operational face instead, the rho ceiling (operating.rho_eqs 0.65, deployment also Proc-CPU 0.57 = eta = K*rho vs K*0.65)."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            }
+        },
+        "network": {
+            "baseline": {
+                "R1": {
+                    "metric": "A_net",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": false,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis; analytic proxy): network A_net% >= 60 (Cabrera rsr ~60% baseline), the alpha_trans face. E1 shifts the mobility composition to the all-mobile tail (A_net 0.675 -> 0.35), breaching the floor and firing the network Availability detection."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            },
+            "E1": {
+                "R1": {
+                    "metric": "A_net",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": false,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis; analytic proxy): network A_net% >= 60 (Cabrera rsr ~60% baseline), the alpha_trans face. E1 shifts the mobility composition to the all-mobile tail (A_net 0.675 -> 0.35), breaching the floor and firing the network Availability detection."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            },
+            "E3": {
+                "R1": {
+                    "metric": "A_net",
+                    "threshold": 60.0,
+                    "operator": ">=",
+                    "units": "%",
+                    "deferred": false,
+                    "qa": "availability",
+                    "can_detect": true,
+                    "notes": "Availability (DETECT axis; analytic proxy): network A_net% >= 60 (Cabrera rsr ~60% baseline), the alpha_trans face. E1 shifts the mobility composition to the all-mobile tail (A_net 0.675 -> 0.35), breaching the floor and firing the network Availability detection."
+                },
+                "R2": {
+                    "metric": "v_art",
+                    "threshold": 0.2,
+                    "operator": "<=",
+                    "units": "fraction",
+                    "deferred": false,
+                    "qa": "performance",
+                    "can_detect": false,
+                    "notes": "Performance (evidence only, NEVER DETECT): relative response-time change v(art) = |t_scn - t_baseline| / t_baseline <= 0.2 (Cabrera v(art) latency-variation term, the sigma face, weight w3=0.2 in u(sd)). Reported for context; the adaptation flag rides on Availability. Baseline is the reference so v(art)=0."
+                }
+            }
+        }
+    }
+}

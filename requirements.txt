@@ -1,0 +1,34 @@
+# CS-2 SASR: runtime + notebook + test dependencies.
+# Pins match a verified working environment (Python 3.12+).
+
+# ---- PyDASA (the DASA dimensional-analysis library) ----
+# Not on public PyPI. Install from source first, e.g.:
+#   pip install "git+https://github.com/DASA-Design/PyDASA.git@v0.7.1"
+# then install this file. See README "Setup".
+pydasa==0.7.1
+
+# ---- queueing solvers ----
+# LINE solves the flat queueing networks (Components) and the layered
+# queueing networks (Deployment). It needs a Java 17+ runtime, and the
+# layered solvers additionally need the LQN Solvers binaries (lqns, lqsim)
+# on PATH. See README "Setup".
+line-solver==3.0.5.0
+
+# ---- numerical + modelling core ----
+numpy==2.3.3
+scipy==1.16.2
+pandas==2.3.3
+networkx==3.5
+
+# ---- plotting ----
+matplotlib==3.10.7
+seaborn==0.13.2
+
+# ---- notebooks ----
+ipykernel==6.30.1
+nbconvert==7.16.6
+jupyterlab==4.4.9
+
+# ---- tests ----
+pytest==9.0.3
+pytest-cov==7.1.0

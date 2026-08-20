@@ -1,0 +1,141 @@
+{
+    "seed": 42,
+    "fdus": [
+        {
+            "_idx": 0,
+            "_sym": "T",
+            "_fwk": "CUSTOM",
+            "_name": "Time",
+            "_unit": "s",
+            "description": "Temporal measurements (waiting time, service time, inter-arrival time)"
+        },
+        {
+            "_idx": 1,
+            "_sym": "S",
+            "_fwk": "CUSTOM",
+            "_name": "Structure",
+            "_unit": "req",
+            "description": "Structural resources (request count, queue positions, concurrent slots)"
+        },
+        {
+            "_idx": 2,
+            "_sym": "D",
+            "_fwk": "CUSTOM",
+            "_name": "Data",
+            "_unit": "kB",
+            "description": "Information content (payload size, buffer memory)"
+        },
+        {
+            "_idx": 3,
+            "_sym": "L",
+            "_fwk": "CUSTOM",
+            "_name": "Length",
+            "_unit": "m",
+            "description": "Spatial length (network propagation path distance); used only by the Network propagation submodel {[L], [T]}"
+        }
+    ],
+    "coefficients": [
+        {
+            "symbol": "theta",
+            "expr_pattern": "{pi[6]} * {pi[3]}**(-1)",
+            "name": "Occupancy",
+            "description": "theta = L/K - queue fill ratio (0 empty, 1 full)"
+        },
+        {
+            "symbol": "sigma",
+            "expr_pattern": "{pi[0]} * {pi[3]}**(-1)",
+            "name": "Stall",
+            "description": "sigma = W*lambda/K - Stall / blocking indicator (queueing share of capacity)"
+        },
+        {
+            "symbol": "eta",
+            "expr_pattern": "{pi[2]} * {pi[3]} * {pi[1]}**(-1)",
+            "name": "Effective-yield",
+            "description": "eta = chi*K/(mu*c) - resource utilisation effectiveness"
+        },
+        {
+            "symbol": "phi",
+            "expr_pattern": "{pi[4]} * {pi[5]}**(-1)",
+            "name": "Memory-usage",
+            "description": "phi = M_act/M_buf - buffer occupancy"
+        }
+    ],
+    "coefficients_net_prop": [
+        {
+            "symbol_full": "\\sigma_{prop}",
+            "expr_pattern": "{pi[0]}",
+            "name": "Propagation-dimensionless-time",
+            "description": "sigma_prop = c0*t_prop/l_hop (Eq 8.22, Pi_1); medium-mix slowdown, sigma_prop = kappa_s + kappa_m"
+        },
+        {
+            "symbol_full": "\\kappa_{s}",
+            "expr_pattern": "{pi[3]} * {pi[1]}**(-1)",
+            "name": "Wired-propagation-contribution",
+            "description": "kappa_s = c0*l_s/(v_s*l_hop) (Eq 8.22, Pi_4/Pi_2); wired-segment share of the propagation slowdown"
+        },
+        {
+            "symbol_full": "\\kappa_{m}",
+            "expr_pattern": "{pi[4]} * {pi[2]}**(-1)",
+            "name": "Wireless-propagation-contribution",
+            "description": "kappa_m = c0*l_m/(v_m*l_hop) (Eq 8.22, Pi_5/Pi_3); wireless-segment share of the propagation slowdown"
+        }
+    ],
+    "coefficients_net_trans": [
+        {
+            "symbol_full": "\\sigma_{trans}",
+            "expr_pattern": "{pi[0]}",
+            "name": "Transfer-dimensionless-time",
+            "description": "sigma_trans = R_eff*t_trans/F (Eq 8.23, Pi_1); the t_trans-predicted form, cross-check for the MAX(beta_src, beta_cl, psi_dist) binding rule (Eq 8.24)"
+        },
+        {
+            "symbol_full": "\\beta_{src}",
+            "expr_pattern": "{pi[1]}**(-1) * {pi[2]}**(-1)",
+            "name": "Source-bottleneck",
+            "description": "beta_src = F*R_eff/(p_trans*u_s) (Eq 8.23); source-upload transfer bottleneck"
+        },
+        {
+            "symbol_full": "\\beta_{cl}",
+            "expr_pattern": "{pi[1]}**(-1) * {pi[3]}**(-1)",
+            "name": "Client-bottleneck",
+            "description": "beta_cl = F*R_eff/(p_trans*d_min) (Eq 8.23); client-download transfer bottleneck"
+        },
+        {
+            "symbol_full": "\\psi_{dist}",
+            "expr_pattern": "{pi[5]}**(-1) * {pi[1]}**(-1) * {pi[4]}**(-1)",
+            "name": "Distribution-dispersion",
+            "description": "psi_dist = N_net*F*R_eff/(N_h*p_trans*u_peers) (Eq 8.23); consumes the simulated hop count N_h (config setpoint is a 0.0 placeholder)"
+        },
+        {
+            "symbol_full": "A_{net}",
+            "expr_pattern": "{pi[6]}**(-1)",
+            "name": "Network-availability",
+            "description": "A_net = R_eff/R_prov (Eq 8.23/8.24, 1/Pi_7 since Pi_7 resolves as R_prov/R_eff here); freshness-of-delivery availability ratio"
+        }
+    ],
+    "sensitivity": {
+        "val_type": "mean",
+        "cat": "SYM"
+    },
+    "sweep_grid": {
+        "mu_factor": [0.5, 1.0, 1.5, 2.0],
+        "c": [1, 2, 4],
+        "K": [32, 64, 128],
+        "lambda_steps": 10,
+        "lambda_factor_min": 0.05,
+        "util_threshold": 0.95
+    },
+    "sweep_grid_deployment": {
+        "mu_factor": [0.5, 1.0, 1.5, 2.0],
+        "lambda_steps": 10,
+        "lambda_factor_min": 0.05,
+        "util_threshold": 0.95,
+        "_note": "Deployment ramps the gateway workload lambda_req; each of the 4 LQN tasks keeps its own config c / K, so there is no c / K grid here (unlike the flat-QN Components sweep_grid)."
+    },
+    "sweep_grid_network": {
+        "r_eff_mbps": [100.0, 80.5, 67.5, 54.5, 35.0],
+        "n_h": [1, 2, 3, 4, 5, 6],
+        "f_bits": [159600000.0],
+        "p_trans_bits": [256000.0, 512000.0, 1024000.0, 2048000.0],
+        "_note": "Transfer-coefficient sweep levers: effective channel rate R_eff (the five mobility compositions, Mbps), request-path hop count N_h, shared-file size F (bits, before the scenario surge), and transfer packet size p_trans (power-of-2 series 32 / 64 / 128 / 256 kB in bits). beta_src = (F/p_trans)*(R_eff/u_s), so the packet count F/p_trans swings the transfer stall ~8x across the p_trans range (factor-of-8 size span); F is held at the 19.95 MB worst case so the packet-size effect is isolated."
+    }
+}
