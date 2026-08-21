@@ -4,6 +4,19 @@ All notable changes to this repository are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) loosely, and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.1.0 (2026-08-20)
+
+Documentation clean-up. No code, configuration or result changes, so every number and
+figure is identical to v1.0.0.
+
+### Changed
+
+- Removed the last references to a sibling case study from the notebook prose.
+  `02-stochastic.ipynb` described its confidence bands by comparison to another study's
+  simulator, and `06-comparison.ipynb` introduced its verdict grid the same way. Both now
+  stand on their own, so the repository reads as a self-contained record of the SASR
+  Platform case study.
+
 ## v1.0.0 (2026-08-20)
 
 Initial public release of the CS-2 SASR architectural experiment.
