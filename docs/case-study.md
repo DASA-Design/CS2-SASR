@@ -1,6 +1,6 @@
-# Case Study: the SASR Platform
+# Case Study: Self-Adaptive Service Register Platform for Urban Environments (SASR)
 
-The *Self-Adaptive Service Register Platform for Urban Environments* (*SASR Platform*) is
+The *Self-Adaptive Service Register Platform for Urban Environments* (SASR) is
 a federated peer-to-peer service register for service discovery in large, heterogeneous,
 mobile urban environments. Cabrera and Clarke introduced it in 2019 [1] as a smart-city
 discovery model engineered to cope with variable network conditions, rapidly changing
@@ -17,7 +17,7 @@ This document describes **what the system is**. For how the study runs it, see
 
 ---
 
-## 1. Context
+## 1. Overview
 
 ![SASR Platform context diagram](img/cs_iotsdp_context.svg)
 
@@ -100,7 +100,7 @@ logic, so this study takes the single-gateway event as its unit of analysis and 
 federation's behaviour emerge from the sync tactics between gateways rather than from
 their count.
 
-## 3. Quality attributes and the utility model
+## 3. Quality attributes
 
 Cabrera and Clarke frame the platform around a single *Performance* attribute decomposed
 into latency, network overhead, and resource use [1]. This study additionally reads the
@@ -156,7 +156,7 @@ Crossing the two quality axes with the two focus scenarios gives four design goa
 > field; the full crosswalk is recorded in the `_semantics` block of
 > [`data/reference/baseline.json`](../data/reference/baseline.json).
 
-## 4. Adaptation scenarios
+## 4. Adaptation
 
 The published model defines three city-event classes, each with its own planner [1]:
 
@@ -243,7 +243,7 @@ The Network perspective reads the federation as propagation plus transfer, where
 effective channel rate depends on the stationary-versus-mobile composition: 100 Mbps
 all-stationary, about 67.5 Mbps at the 50/50 baseline, and 35 Mbps all-mobile.
 
-## 6. Known limits of the source material
+## 6. Limits of the source material
 
 - The utility function collapses latency, overhead and resource use into one weighted
   scalar, so a single number cannot say which sub-dimension degraded.

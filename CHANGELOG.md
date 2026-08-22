@@ -4,6 +4,19 @@ All notable changes to this repository are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) loosely, and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.2.0 (2026-08-22)
+
+Documentation clean-up. No code, configuration or result changes, so every number and
+figure is identical to v1.1.0.
+
+### Changed
+
+- Reorganise the three documents (`case-study.md`, `procedure.md`, `report.md`) into the
+  canonical section template shared across the DASA case-study repositories, so the
+  published records are cross-comparable and read the same way side by side. Content is
+  preserved (reorder, retitle, merge only); `case-study.md` now opens by expanding the SASR
+  acronym.
+
 ## v1.1.0 (2026-08-20)
 
 Documentation clean-up. No code, configuration or result changes, so every number and

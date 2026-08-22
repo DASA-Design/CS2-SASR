@@ -1,4 +1,4 @@
-# Report: what the study found
+# SASR: DASA Evaluation Report
 
 This document folds the DASA modelling derivation together with the results. For what the
 system is, see [case-study.md](case-study.md); for how it is run, see
@@ -10,7 +10,7 @@ of the notebook named beside it, which ships with its outputs intact.
 
 ---
 
-## 1. Headline finding
+## 1. Executive summary
 
 **This is not a trade-off.** Under stress the Availability coefficients breach while the
 Performance coefficients hold. Nothing is traded: the register goes stale while discovery
@@ -33,8 +33,8 @@ throughout:
 
 > **Which solve these come from.** The Availability and Performance values above are the
 > **simulated** solve reported by `03-dimensional.ipynb`, except the Proc-CPU figure, which
-> is a measured anchor scaled by load. The detection search in Section 7 uses the
-> **analytic** solve instead, and the two differ. Section 8 tabulates the differences and
+> is a measured anchor scaled by load. The detection search in Section 5 uses the
+> **analytic** solve instead, and the two differ. Section 6 tabulates the differences and
 > shows that no verdict turns on them.
 
 That Performance reads healthy precisely while requests go unsolved is the substantive
@@ -42,7 +42,7 @@ result, and it is one the platform's own scalar utility cannot express. It is al
 assumption carried into the experiment: it is what the dimensional decomposition
 discovers.
 
-## 2. Why Performance cannot see it
+### 1.1 Why Performance cannot see it
 
 The reason is structural, not incidental. The occupancy $\theta_j$ and the stall
 $\sigma_j$ read queue congestion, but the adaptation here is driven by **register
@@ -57,9 +57,9 @@ toward its $K \cdot 0.65$ ceiling and the medium penalties rise over baseline. *
 rides on the Availability coefficients**; the time coefficients would contribute only
 rows that never detect.
 
-## 3. The modelling derivation
+## 2. DASA modelling
 
-### 3.1 Fundamental dimensions
+### 2.1 Fundamental dimensions
 
 All three perspectives commit to the SAFDU triple $\lbrace [S], [T], [D] \rbrace$, that is
 requests, time and data. Connectivity $[N]$ and entropy $[E]$ are excluded at this
@@ -67,7 +67,7 @@ iteration for a measurability reason: connectivity would carry mesh-topology met
 are not measurable from the available testbed data, and no empirical disorder measures
 (message loss rate, churn rate, transaction error spread) are independently reported.
 
-### 3.2 Components and Deployment
+### 2.2 Components and Deployment
 
 Both reduce to M/M/c/K stations, so both instrument the same ten variables:
 
@@ -108,7 +108,7 @@ $$\phi^{system} = \frac{M_{min} + \sum_j L_j \cdot d_{req}^{\max}}{M_{buf}}$$
 because the processor host's RAM is physically shared across all four tasks. That is a
 deliberate departure from the per-station $\phi_j \leq 1$ pattern.
 
-### 3.3 Network
+### 2.3 Network
 
 The Network perspective is not an M/M/c/K family and carries its own coefficients across
 two submodels: propagation on $\lbrace [L], [T] \rbrace$ (rank 2, four groups) and transfer
@@ -126,7 +126,9 @@ refuses to invent them.
 This is a deliberate choice of basis. A different basis would give numerically different,
 though dimensionally equivalent, viable-region predicates.
 
-## 4. Binding elements
+## 3. Results
+
+### 3.1 Binding elements
 
 Each perspective has one element that governs its breach:
 
@@ -166,7 +168,7 @@ utilisation-headroom breach, not buffer overflow. This is why the detection sear
 its ceiling of 1, so the shared RAM absorbs the surge with orders of magnitude to spare and
 no memory-tier adaptation is implied.
 
-## 5. The detection verdict
+### 3.2 The detection verdict
 
 ![Verdict grid](img/verdict_grid.svg)
 
@@ -191,9 +193,9 @@ Deployment CPU host crossing 0.57 while $\eta_{dep}$ sits at its own ceiling.
 **E3 is NOT DETECTED** anywhere. No coefficient crosses its limit, so the static reading
 returns nothing across every perspective. This is the honest limitation of a static
 dimensional reading: it catches the reactive breach and misses the proactive need. Section
-7 is the response to that miss.
+5 is the response to that miss.
 
-### What the dimensional reading adds
+### 3.3 What the dimensional reading adds
 
 The platform's own controller fires on $u(sd) \leq 0.15$, which says the gateway is
 degrading without saying why. Reading each coefficient against its own per-perspective
@@ -208,11 +210,11 @@ single cross-domain figure could track that coherently.
 
 ![Cross-method metric comparison](img/metric_bars.svg)
 
-## 6. Cross-validation
+## 4. Cross-validation
 
 `06-comparison.ipynb` reads all three methods from disk and checks concordance across
 Components and Deployment. Network is excluded from the detection comparison because its
-Availability face is load-invariant, which Section 7 explains.
+Availability face is load-invariant, which Section 5 explains.
 
 All cross-method cells **agree**, with E1 the sole trigger. This is partly by
 construction: the dimensional method reuses the stochastic operational solve with the same
@@ -230,7 +232,7 @@ over $R = 10$ seeded replications:
   known modelling gap, not a solver disagreement.
 - **Network**: no analytic reference exists for the simulated hop count.
 
-## 7. The proactive detection search
+## 5. The proactive detection search
 
 The static reading misses E3. `05-search.ipynb` asks whether a different reading of the
 same coefficients could give a controller advance warning.
@@ -248,7 +250,7 @@ $\eta_{detect} = \tfrac{1}{2}(\eta_{base} + \eta_{E1})$.
 | Deployment | `MDB_{w}` | 4.08 | 10.18 | 7.13 | 1.75 | 2.27 | 0.52 | Proc-CPU |
 
 These are the **analytic** ramp at the nominal configuration, so the binding station keeps
-its real buffer size; see Section 8 for how they relate to the simulated readings.
+its real buffer size; see Section 6 for how they relate to the simulated readings.
 
 The congruent detection point is $k^{\ast} \approx 1.99$, the later of the two so that both
 perspectives are past detection. The first breach belongs to **Deployment**, on the
@@ -269,16 +271,7 @@ This is a **candidate metric, not a validated detector**. The $0.5$ midpoint is 
 design choice, not a bound derived from the utility function; a different fraction moves
 both the point and the runway.
 
-### A conjecture worth stating carefully
-
-The published proactive planner does not fully learn the city pattern, and its authors
-state this as an open problem. Its reward is the same blended utility, so its adaptation
-signal is mixed across five weighted metrics and blurred across perspectives. The
-coefficients could in principle feed a learner a cleaner signal, since each holds its own
-proportionality and names its own perspective. **This study does not test that claim.** It
-is a direction, not a result.
-
-## 8. Where the shipped numbers differ from the working notes
+## 6. Data-consistency verification
 
 The tables above quote what the code produces. Several values differ from the working
 notes, and they are reported rather than silently reconciled.
@@ -286,7 +279,7 @@ notes, and they are reported rather than silently reconciled.
 **Most of the spread is the analytic-versus-simulated gap, not error.** The dimensional
 method runs on the *simulated* solve, while the detection search ramps the *analytic* one.
 Both are legitimate readings of the same architecture, and the confidence analysis in
-Section 6 quantifies exactly this gap for Deployment.
+Section 4 quantifies exactly this gap for Deployment.
 
 | Quantity | Analytic | Simulated | Working notes |
 | --- | --: | --: | --: |
@@ -315,7 +308,7 @@ A further inconsistency exists *within* the working notes, where a figure captio
 E3 Deployment utilisation as $\rho_{MDB,w} = 0.325$ while the same document's table gives
 $0.298$. The analytic result is $0.296$, consistent with the table.
 
-## 9. Threats to validity
+## 7. Threats to validity
 
 ### Modelling
 
@@ -366,6 +359,17 @@ $0.298$. The analytic result is $0.296$, consistent with the table.
 - **Detection heuristic.** The midpoint fraction is a design choice, congruence is
   established only across the two load-sensitive perspectives, and the load axis is
   controlled scaling rather than an observed trajectory.
+
+## 8. Discussion
+
+### A conjecture worth stating carefully
+
+The published proactive planner does not fully learn the city pattern, and its authors
+state this as an open problem. Its reward is the same blended utility, so its adaptation
+signal is mixed across five weighted metrics and blurred across perspectives. The
+coefficients could in principle feed a learner a cleaner signal, since each holds its own
+proportionality and names its own perspective. **This study does not test that claim.** It
+is a direction, not a result.
 
 ---
 

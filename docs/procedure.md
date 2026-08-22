@@ -1,11 +1,11 @@
-# Procedure: how the study runs
+# SASR: Experimental Procedure
 
 This document describes **how** the SASR Platform is evaluated. For what the system is,
 see [case-study.md](case-study.md); for the results, see [report.md](report.md).
 
 ---
 
-## 1. The question
+## 1. Question and hypotheses
 
 DASA (Dimensional Analysis for Software Architecture) treats an architecture as a physical
 system and derives dimensionless coefficients for it through the Buckingham Pi theorem.
@@ -29,7 +29,9 @@ Two scenarios differ in what there is to detect:
 - **E3** (periodic event) is a *tendency* toward a breach that the proactive planner is
   supposed to pre-empt. A static reading may well miss it.
 
-## 2. Three perspectives, one operating point
+## 2. The DASA method
+
+### 2.1 Three perspectives, one operating point
 
 The architecture is read through three complementary perspectives rather than one model.
 They are tied together by the classical edge-to-edge latency decomposition of a discovery
@@ -87,7 +89,7 @@ different dimensional domains, and forcing them onto one scale would mean choosi
 arbitrary weighting, which is exactly the decision the coefficients exist to avoid. A
 breach in any one perspective is treated as the adaptation trigger.
 
-## 3. Three solution methods
+### 2.2 Three solution methods
 
 Every perspective is solved three independent ways, so that agreement between them is
 evidence and disagreement is a finding:
@@ -103,7 +105,7 @@ seed and engine parameters, so its verdict is congruent with the stochastic one 
 construction*. Its contribution is not a fourth opinion on the numbers but a re-framing of
 the threshold check as a condition in dimensionless space.
 
-## 4. The coefficients
+### 2.3 The coefficients
 
 Components and Deployment reduce to M/M/c/K stations and share the same canonical four
 coefficients:
@@ -131,7 +133,7 @@ applied in Python.
 **Performance** is read from the stall coefficients, **Availability** from the effective
 yield, memory and medium-penalty coefficients.
 
-## 5. Bounds
+### 2.4 Bounds
 
 | Coefficient | Bound | Origin |
 | --- | --- | --- |
@@ -146,7 +148,7 @@ yield, memory and medium-penalty coefficients.
 The medium penalties have no absolute ceiling in the source material, so they detect on a
 rise over their own baseline. That is a modelling choice, and is flagged as such.
 
-## 6. The notebooks
+## 3. The notebooks
 
 Run them in order. Each is thin: it imports `src.methods.<method>`, calls `run()` across
 the scenario matrix, and holds the narrative.
@@ -162,7 +164,7 @@ the scenario matrix, and holds the narrative.
 
 ### What `05-search.ipynb` does
 
-Section 5 above gives a *static* reading: a coefficient is compared against its ceiling at
+Section 2.4 above gives a *static* reading: a coefficient is compared against its ceiling at
 one operating point. That catches E1, which has already breached, and misses E3, which has
 not breached yet but is heading there. Notebook 05 addresses that gap directly.
 
@@ -192,7 +194,7 @@ calibration check. The Components analytic value is expected to fall *inside* th
 Deployment analytic value is expected to fall *outside* it, by design, because the
 visit-ratio flow omits the layered inflation the simulation captures.
 
-## 7. Running it
+## 4. Reproducing the runs
 
 Configuration lives in `data/config/`, and is the single source of truth for every
 parameter. Results are written to `data/results/<method>/<perspective>/<scenario>/` and
@@ -209,7 +211,7 @@ python -m src.methods.dimensional --all
 
 `data/results/` is regenerated, not tracked. Run the notebooks in order to produce it.
 
-## 8. Threats to this procedure
+## 5. Threats to the procedure
 
 - The three perspectives share the single-hotspot-gateway assumption. The 500-gateway
   federation enters only through symmetric-protocol peer-arrival estimates, so a
